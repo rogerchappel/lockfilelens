@@ -38,6 +38,19 @@ try {
     recursive: true
   });
 
+  const publicApi = run(
+    'node',
+    [
+      '--input-type=module',
+      '-e',
+      `import * as api from 'lockfilelens';\nif (typeof api.inspectProject !== 'function' || typeof api.diffLockfiles !== 'function') throw new Error('missing public API exports');\nconsole.log(Object.keys(api).sort().join(','));`
+    ],
+    { cwd: tempRoot }
+  );
+  if (!publicApi.includes('inspectProject') || !publicApi.includes('diffLockfiles')) {
+    throw new Error(`installed package export did not expose expected API: ${publicApi}`);
+  }
+
   const help = run('npx', ['lockfilelens', '--help'], { cwd: tempRoot });
   if (!help.includes('lockfilelens') || !help.includes('Usage:')) {
     throw new Error('installed CLI help output did not look valid');
